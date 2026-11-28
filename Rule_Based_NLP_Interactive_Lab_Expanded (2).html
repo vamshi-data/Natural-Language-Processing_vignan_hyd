@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rule-Based NLP Lab | From Hand-Written Rules to Modern AI</title>
+<style>
+:root{--ink:#17233b;--muted:#5e6b82;--blue:#2457c5;--cyan:#0b8f9c;--purple:#7651c8;--gold:#d28a18;--green:#19845b;--red:#bd4652;--paper:#f5f8ff;--line:#dce4f2;--card:#fff;--shadow:0 10px 28px rgba(31,53,94,.09)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(135deg,#edf4ff,#f8f7ff 55%,#eefaf8);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:radial-gradient(circle at 85% 10%,#3e7ed8 0,transparent 28%),linear-gradient(120deg,#142c61,#253b83 60%,#087e8b);color:white;padding:42px 22px 34px}
+.hero{max-width:1180px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-weight:800;font-size:.75rem;color:#b9e9f0}.hero h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;margin:10px 0}.hero p{max-width:780px;color:#e2edff;font-size:1.08rem}.hero-pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.pill{border:1px solid #ffffff55;background:#ffffff18;padding:6px 12px;border-radius:99px;font-size:.85rem}
+nav{position:sticky;top:0;z-index:20;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);overflow-x:auto}.navinner{max-width:1180px;margin:auto;display:flex;gap:5px;padding:9px 16px;white-space:nowrap}.navinner a{color:#33445f;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;font-size:.9rem}.navinner a:hover{background:#edf3ff;color:var(--blue)}
+main{max-width:1180px;margin:28px auto;padding:0 18px 60px}.section{margin:28px 0;scroll-margin-top:78px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:14px}.section-head h2{font-size:clamp(1.45rem,3vw,2rem);margin:0}.section-head p{margin:4px 0 0;color:var(--muted)}.kicker{color:var(--blue);font-size:.76rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);min-width:0}.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}
+h3{margin:0 0 9px;font-size:1.12rem}p{margin:8px 0}.muted{color:var(--muted)}.small{font-size:.88rem}.tag{display:inline-block;background:#edf3ff;color:#254d9c;padding:3px 8px;border-radius:7px;font-size:.76rem;font-weight:800}.callout{border-left:4px solid var(--cyan);background:#eefbfc;padding:12px 14px;border-radius:0 12px 12px 0;margin:12px 0}.warning{border-left-color:var(--gold);background:#fff8e9}.success{border-left-color:var(--green);background:#eefaf4}
+button,select,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:800;background:var(--blue);color:white;transition:.15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button.secondary{background:#eaf0fb;color:#27416d}button.teal{background:var(--cyan)}button.gold{background:var(--gold)}button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+input,select,textarea{width:100%;border:1px solid #cbd6e8;border-radius:10px;padding:10px 12px;background:white;color:var(--ink)}label{font-weight:800;font-size:.88rem;display:block;margin:10px 0 5px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .fit{flex:0 0 auto}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;align-items:stretch;margin:16px 0}.step{position:relative;background:#f0f5ff;border:1px solid #d8e4fa;border-radius:13px;padding:13px;text-align:center}.step b{display:block}.step span{font-size:.82rem;color:var(--muted)}.step:not(:last-child):after{content:"→";position:absolute;right:-13px;top:35%;z-index:2;color:var(--blue);font-weight:900;font-size:1.2rem}
+.timeline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.era{border-top:4px solid var(--blue);background:#f8faff;border-radius:12px;padding:13px}.era:nth-child(2){border-color:var(--purple)}.era:nth-child(3){border-color:var(--gold)}.era:nth-child(4){border-color:var(--green)}.era strong{display:block;font-size:1.03rem}.era small{color:var(--muted)}
+textarea{min-height:86px;resize:vertical}.output{background:#101d36;color:#eaf2ff;border-radius:12px;padding:14px;min-height:90px;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9rem;overflow-wrap:anywhere}.token{display:inline-block;padding:5px 8px;margin:3px;border-radius:8px;background:#e8f1ff;color:#204b99;font-weight:800}.token.noun{background:#e8f7ee;color:#176b45}.token.verb{background:#fff0dc;color:#945900}.token.det{background:#f2eaff;color:#6742a5}.token.prep{background:#e4f7f8;color:#08717b}.token.unknown{background:#ffe9eb;color:#a12f3c}
+.rulelist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.rule{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fbfcff;font-size:.88rem}.rule code{color:#204b99;font-weight:800}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px;font-size:.9rem;vertical-align:top}th{background:#f3f6fc}
+.quizq{padding:14px 0;border-bottom:1px solid var(--line)}.quizq:last-child{border:0}.option{display:block;margin:7px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.option:hover{background:#f4f7ff}.option input{width:auto;margin-right:8px}.feedback{margin-top:8px;font-weight:700}.meter{height:9px;background:#e8edf6;border-radius:99px;overflow:hidden}.meter>div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));width:0;transition:.3s}
+.reflection{background:linear-gradient(120deg,#f0f7ff,#f4f0ff);border:1px solid #d9e2f6;border-radius:16px;padding:18px}.badge{font-size:.76rem;font-weight:900;padding:4px 8px;border-radius:99px;background:#e8f7ef;color:#176b45}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:850px){.span8,.span7,.span6,.span5,.span4{grid-column:span 12}.timeline{grid-template-columns:repeat(2,1fr)}.pipeline{grid-template-columns:1fr}.step:not(:last-child):after{content:"↓";right:50%;top:auto;bottom:-19px}.rulelist{grid-template-columns:1fr}}
+@media(max-width:520px){header{padding:30px 18px}.timeline{grid-template-columns:1fr}.section-head{display:block}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="hero">
+  <div class="eyebrow">Interactive classroom lab • Natural Language Processing</div>
+  <h1>Rule-Based NLP</h1>
+  <p>Discover how early computers processed human language using dictionaries, grammar and hand-written rules — then explore why NLP evolved into statistical models, neural networks and Transformers.</p>
+  <div class="hero-pills"><span class="pill">Learn the idea</span><span class="pill">Experiment with rules</span><span class="pill">Explore the history</span><span class="pill">Check understanding</span></div>
+ </div>
+</header>
+<nav><div class="navinner">
+<a href="#why">Why NLP?</a><a href="#idea">Core idea</a><a href="#lab">Try the rule engine</a><a href="#evolution">Evolution</a><a href="#compare">Compare methods</a><a href="#quiz">Check learning</a><a href="#practice">Practice bank</a><a href="#reflect">Improve the lesson</a>
+</div></nav>
+<main>
+<section class="section" id="why">
+ <div class="section-head"><div><div class="kicker">01 • Start with the problem</div><h2>Why did computers need language rules?</h2><p>Before learning an algorithm, understand the problem it was designed to solve.</p></div><span class="tag">Think first</span></div>
+ <div class="grid">
+  <div class="card span7">
+   <h3>Imagine a computer receives this sentence:</h3>
+   <div style="font-size:1.45rem;font-weight:900;color:#244e9f;padding:12px 0">“The student reads a book.”</div>
+   <p>A human quickly recognizes who is doing the action and what is being read. A computer does not automatically know that.</p>
+   <div class="callout"><b>Early NLP question:</b> Can we explicitly teach a computer vocabulary and grammar rules so it can identify the structure of a sentence?</div>
+   <p>Rule-based NLP was one early answer: linguists and programmers wrote instructions that described how language should be analyzed or generated.</p>
+  </div>
+  <div class="card span5">
+   <h3>What makes language difficult?</h3>
+   <ul>
+    <li><b>Ambiguity:</b> “bank” can mean a financial institution or a river bank.</li>
+    <li><b>Word order:</b> word positions affect grammatical roles.</li>
+    <li><b>Context:</b> the surrounding sentence changes meaning.</li>
+    <li><b>Exceptions:</b> real language does not always follow simple rules.</li>
+   </ul>
+   <div class="callout warning"><b>Class prompt:</b> What could “I saw her duck” mean? Discuss two interpretations.</div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="idea">
+ <div class="section-head"><div><div class="kicker">02 • The central concept</div><h2>What is Rule-Based NLP?</h2><p>A system that uses explicitly written linguistic knowledge to process language.</p></div></div>
+ <div class="grid">
+  <div class="card span6">
+   <h3>Three building blocks</h3>
+   <div class="rulelist">
+    <div class="rule"><b>1. Lexicon</b><br>A word list with information such as part of speech.<br><code>cat → noun</code></div>
+    <div class="rule"><b>2. Grammar rules</b><br>Patterns that describe valid structures.<br><code>NP → Det + Noun</code></div>
+    <div class="rule"><b>3. Inference / pattern rules</b><br>Instructions that use matches to produce an interpretation or action.</div>
+    <div class="rule"><b>4. Output</b><br>Tags, parse trees, extracted facts or generated text.</div>
+   </div>
+  </div>
+  <div class="card span6">
+   <h3>A simple grammar rule</h3>
+   <div class="output">S  → NP + VP
+NP → Det + Noun
+VP → Verb + NP</div>
+   <p><b>Read it like this:</b> A sentence (S) can consist of a noun phrase (NP) followed by a verb phrase (VP).</p>
+   <p>A noun phrase can consist of a determiner followed by a noun. A verb phrase can consist of a verb followed by a noun phrase.</p>
+   <div class="callout success">These are simplified teaching rules, not a complete grammar of English.</div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:15px">
+  <h3>The processing pipeline</h3>
+  <div class="pipeline">
+   <div class="step"><b>① Input</b><span>Raw sentence</span></div><div class="step"><b>② Lexicon</b><span>Look up words</span></div><div class="step"><b>③ Rules</b><span>Apply grammar patterns</span></div><div class="step"><b>④ Analysis</b><span>Assign tags / structure</span></div><div class="step"><b>⑤ Output</b><span>Structured result</span></div>
+  </div>
+  <p class="muted small">The order and components vary by system. Some systems combine lexical lookup and grammar analysis.</p>
+ </div>
+</section>
+
+<section class="section" id="lab">
+ <div class="section-head"><div><div class="kicker">03 • Hands-on experiment</div><h2>Try a tiny rule-based NLP engine</h2><p>Type a sentence, apply a fixed dictionary and observe the rules. This is a simplified teaching simulator, not a full NLP parser.</p></div><span class="badge">Interactive</span></div>
+ <div class="grid">
+  <div class="card span7">
+   <h3>Experiment A: Part-of-speech tagging</h3>
+   <label for="sentence">Enter a short English sentence</label>
+   <input id="sentence" value="The student reads a book."/>
+   <div class="row" style="margin-top:10px"><button id="runTag">Apply rules</button><button class="secondary" id="exampleBtn">Try another example</button></div>
+   <div style="margin-top:15px"><b>Tagged words</b><div id="tokens" style="padding:7px 0">Press “Apply rules” to see the output.</div></div>
+   <div class="output" id="tagOutput">The engine is waiting for a sentence…</div>
+   <p class="small muted">Color key: determiner, noun, verb, preposition and unknown word.</p>
+  </div>
+  <div class="card span5">
+   <h3>Rules currently stored</h3>
+   <div class="rulelist">
+    <div class="rule"><b>Determiners</b><br><code>the, a, an</code></div>
+    <div class="rule"><b>Nouns</b><br><code>student, book, cat, dog, mat, apple</code></div>
+    <div class="rule"><b>Verbs</b><br><code>reads, eats, likes, sees, sat</code></div>
+    <div class="rule"><b>Prepositions</b><br><code>on, in, under, with</code></div>
+   </div>
+   <div class="callout warning"><b>Observe:</b> What happens when you enter a word that is not in the dictionary? The system cannot reliably infer its role from this small lexicon.</div>
+  </div>
+  <div class="card span6">
+   <h3>Experiment B: Add a word to the lexicon</h3>
+   <p class="muted small">Teach the simulator one new word. Then use it in a sentence.</p>
+   <div class="row"><div><label for="newWord">New word</label><input id="newWord" placeholder="e.g. teacher"/></div><div><label for="newType">Word type</label><select id="newType"><option value="noun">Noun</option><option value="verb">Verb</option><option value="det">Determiner</option><option value="prep">Preposition</option></select></div></div>
+   <button class="teal" id="addWord" style="margin-top:10px">Add to dictionary</button>
+   <p id="addFeedback" class="small muted" aria-live="polite">Your new word will be remembered in this page until it is refreshed.</p>
+  </div>
+  <div class="card span6">
+   <h3>Experiment C: Test a simple sentiment rule</h3>
+   <p class="muted small">A tiny keyword system counts positive and negative words. It does not truly understand sentiment.</p>
+   <label for="review">Enter a review</label><textarea id="review">The product is good, useful and excellent.</textarea>
+   <button class="gold" id="sentimentBtn" style="margin-top:10px">Analyze review</button>
+   <div class="output" id="sentimentOutput" style="margin-top:12px">Waiting for review…</div>
+   <div class="callout warning small">Try: “The product is not good.” A simple keyword counter may call it positive because it sees “good”. This exposes a limitation: negation and context.</div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="evolution">
+ <div class="section-head"><div><div class="kicker">04 • History and scientific evolution</div><h2>From hand-written rules to modern language models</h2><p>Each stage addressed limitations or expanded what computers could do with language.</p></div></div>
+ <div class="card">
+  <div class="timeline">
+   <div class="era"><strong>1950s</strong><b>Early machine translation</b><p class="small">The 1954 Georgetown–IBM demonstration translated selected Russian sentences into English using a limited vocabulary and hand-crafted rules.</p><small>Why it mattered: showed a computer could perform a language task.</small></div>
+   <div class="era"><strong>1960s–1970s</strong><b>Symbolic systems</b><p class="small">ELIZA (1966) used pattern matching to produce conversation-like responses. SHRDLU (around 1970) interpreted commands in a restricted blocks world.</p><small>Why it mattered: rules could support interaction in limited domains.</small></div>
+   <div class="era"><strong>1980s–1990s</strong><b>Statistical NLP grows</b><p class="small">Researchers increasingly used probabilities and large text collections. N-grams and Hidden Markov Models became important tools.</p><small>Why it mattered: systems could learn patterns from data rather than rely only on hand-written rules.</small></div>
+   <div class="era"><strong>2000s–2016</strong><b>Neural NLP</b><p class="small">Neural language models, distributed word representations, Word2Vec (2013), RNNs, LSTMs and sequence-to-sequence learning developed.</p><small>Why it mattered: models learned representations and patterns from examples.</small></div>
+   <div class="era"><strong>2017</strong><b>Transformers</b><p class="small">“Attention Is All You Need” introduced the Transformer architecture, based on attention rather than recurrence as its core.</p><small>Why it mattered: attention made it practical to model relationships across sequence positions.</small></div>
+   <div class="era"><strong>2018–today</strong><b>Pretrained models and LLMs</b><p class="small">BERT, GPT-style models and other large pretrained systems changed language understanding and generation.</p><small>Why it mattered: broad language capabilities emerged from large-scale training and adaptation.</small></div>
+  </div>
+  <div class="callout"><b>Important historical nuance:</b> These approaches did not simply erase one another. Rule-based methods remain useful in constrained, auditable tasks and are often combined with statistical or neural models.</div>
+ </div>
+ <div class="card" style="margin-top:15px">
+  <h3>Explore the evolution: select a stage</h3>
+  <label for="eraSelect">Choose a stage</label>
+  <select id="eraSelect">
+   <option value="rules">Rule-based systems</option><option value="stats">Statistical NLP</option><option value="neural">Neural NLP</option><option value="transformer">Transformers</option><option value="llm">Large language models</option>
+  </select>
+  <div id="eraDetail" class="callout" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="section" id="compare">
+ <div class="section-head"><div><div class="kicker">05 • Make the distinction</div><h2>How are the approaches different?</h2><p>Compare what is supplied by a human and what is learned from data.</p></div></div>
+ <div class="card">
+  <table>
+   <thead><tr><th>Approach</th><th>Main source of knowledge</th><th>Typical strength</th><th>Typical limitation</th></tr></thead>
+   <tbody>
+    <tr><td><b>Rule-based</b></td><td>Human-written rules and lexicons</td><td>Transparent and predictable in narrow domains</td><td>Expensive to cover language variation and exceptions</td></tr>
+    <tr><td><b>Statistical</b></td><td>Patterns and probabilities learned from corpora</td><td>Can estimate likely word sequences from data</td><td>Data sparsity and limited context in many classic models</td></tr>
+    <tr><td><b>Neural</b></td><td>Representations learned by neural networks</td><td>Learns complex patterns from examples</td><td>Needs training data and compute; may be hard to interpret</td></tr>
+    <tr><td><b>Transformer / LLM</b></td><td>Large-scale training with attention-based architectures</td><td>Models broad contextual relationships and generates text</td><td>Can make errors; needs evaluation and safeguards</td></tr>
+   </tbody>
+  </table>
+  <div class="callout success"><b>Key takeaway:</b> Rule-based NLP explicitly tells the computer what patterns to follow. Data-driven NLP estimates or learns patterns from examples.</div>
+ </div>
+</section>
+
+<section class="section" id="quiz">
+ <div class="section-head"><div><div class="kicker">06 • Retrieval practice</div><h2>Can you explain it now?</h2><p>Answer these questions to check conceptual understanding, not just memorization.</p></div><span class="tag">Self-check</span></div>
+ <div class="card">
+  <div class="meter"><div id="quizMeter"></div></div><p class="small muted" id="quizProgress">0 of 5 answered</p>
+  <div id="quizArea"></div>
+  <div class="row"><button id="checkQuiz">Check answers</button><button class="secondary" id="resetQuiz">Reset</button></div>
+  <div id="quizResult" class="callout" style="display:none" aria-live="polite"></div>
+ </div>
+</section>
+
+
+<section class="section" id="practice">
+ <div class="section-head"><div><div class="kicker">08 • Exam and classroom practice</div><h2>Question bank, flashcards and worked challenges</h2><p>Practice questions are newly written from standard NLP learning objectives and public textbook/reference material. Reveal explanations after attempting each item.</p></div><span class="badge">New learning module</span></div>
+ <div class="card">
+  <div class="row">
+   <button id="tabMcq" class="fit">MCQ practice</button>
+   <button id="tabCards" class="secondary fit">Flashcards</button>
+   <button id="tabShort" class="secondary fit">Short answers</button>
+  </div>
+  <div id="mcqPanel" style="margin-top:16px">
+   <div class="row"><div><span class="tag">10 questions</span><h3 style="margin-top:8px">Test your understanding</h3></div><div class="fit"><button class="secondary" id="resetBank">Reset practice</button></div></div>
+   <div id="bankQuestions"></div>
+   <div class="callout" id="bankScore" style="display:none"></div>
+   <button id="scoreBank" style="margin-top:12px">Calculate score</button>
+  </div>
+  <div id="cardsPanel" style="display:none;margin-top:16px">
+   <div class="row"><div><span class="tag">12 cards</span><h3 style="margin-top:8px">Recall the key ideas</h3></div><div class="fit"><span class="muted small" id="cardCount">Card 1 of 12</span></div></div>
+   <div id="flashcard" role="button" tabindex="0" aria-label="Flashcard. Activate to reveal answer." style="min-height:190px;border-radius:18px;background:linear-gradient(135deg,#17366f,#426bc1);color:white;padding:25px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;box-shadow:var(--shadow)">
+    <div id="cardSide" style="font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;color:#c9e9ff;font-weight:900">QUESTION</div>
+    <div id="cardText" style="font-size:1.35rem;font-weight:850;margin-top:14px">Tap to reveal the answer</div>
+    <div style="font-size:.8rem;color:#d9e5ff;margin-top:18px">Tap or press Enter to flip</div>
+   </div>
+   <div class="row" style="margin-top:12px"><button class="secondary" id="prevCard">Previous</button><button id="flipCard">Reveal answer</button><button class="teal" id="nextCard">Next</button></div>
+   <div class="row" style="margin-top:10px"><button class="ghost" id="knownCard">✓ I know this</button><button class="ghost" id="reviewCard">↻ Review again</button><span class="muted small" id="cardProgress">0 known</span></div>
+  </div>
+  <div id="shortPanel" style="display:none;margin-top:16px">
+   <span class="tag">5 application questions</span><h3 style="margin-top:8px">Explain, apply and reason</h3>
+   <p class="muted small">Ask students to write their answer first, then reveal a model answer. Accept equivalent explanations.</p>
+   <div id="shortQuestions"></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:15px">
+  <h3>Suggested classroom use</h3>
+  <ol>
+   <li>Use the flashcards as a 5-minute warm-up or exit ticket.</li>
+   <li>Use MCQs individually, in pairs, or as a classroom competition.</li>
+   <li>Use short-answer challenges for board work and formative assessment.</li>
+   <li>Ask students to explain why a rule-based system fails, not only name the limitation.</li>
+  </ol>
+  <div class="callout warning small"><b>Teaching note:</b> These are practice questions, not a reproduced official university question paper. They are original questions aligned to common topics such as lexicons, CFG productions, parse trees, ambiguity, rule-based translation and historical milestones.</div>
+ </div>
+ <div class="card" style="margin-top:15px">
+  <h3>Online references used to shape the practice set</h3>
+  <ul class="small">
+   <li><a href="https://www.nltk.org/book/ch08.html" target="_blank" rel="noopener">NLTK Book – Analyzing Sentence Structure</a>: CFG production rules, syntactic categories, parse trees, parsing and ambiguity.</li>
+   <li><a href="https://aclanthology.org/2004.amta-papers.12/" target="_blank" rel="noopener">W. John Hutchins – The Georgetown–IBM experiment demonstrated in January 1954</a>: historical details of the early machine-translation demonstration.</li>
+   <li><a href="https://oecs.mit.edu/pub/vfg47thc/release/1/" target="_blank" rel="noopener">MIT Open Encyclopedia of Cognitive Science – Natural Language Processing</a>: early NLP systems including ELIZA and SHRDLU and the development of computational language research.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="section" id="reflect">
+ <div class="section-head"><div><div class="kicker">07 • Improve the learning experience</div><h2>Student counter-question and feedback loop</h2><p>A good lesson checks whether the explanation worked and changes the next explanation when needed.</p></div></div>
+ <div class="reflection">
+  <h3>Ask students: “How did this activity help you understand Rule-Based NLP?”</h3>
+  <p class="muted">Choose the statement that best describes your understanding. The page will recommend what to revisit.</p>
+  <div id="reflectionChoices">
+   <label class="option"><input type="radio" name="understand" value="clear"> I can explain the idea and describe how the lexicon and rules work.</label>
+   <label class="option"><input type="radio" name="understand" value="some"> I understand the idea, but I need more practice applying rules to sentences.</label>
+   <label class="option"><input type="radio" name="understand" value="history"> I understand the rule engine, but the evolution from rules to modern NLP is unclear.</label>
+   <label class="option"><input type="radio" name="understand" value="confused"> I am still confused about what the computer is actually doing.</label>
+  </div>
+  <button id="reflectBtn" class="teal" style="margin-top:10px">Get my next learning step</button>
+  <div id="reflectResult" class="callout" style="display:none" aria-live="polite"></div>
+  <label for="studentNote">What should the teacher explain differently or add?</label>
+  <textarea id="studentNote" placeholder="Example: Show more examples of ambiguous sentences…"></textarea>
+  <button class="secondary" id="saveNote" style="margin-top:8px">Prepare feedback summary</button>
+  <div id="noteResult" class="small muted" style="margin-top:8px"></div>
+ </div>
+ <div class="card" style="margin-top:15px">
+  <h3>Five refinement cycles used to shape this prototype</h3>
+  <ol>
+   <li><b>Cycle 1 — Concept:</b> Start with the real problem and define rule-based processing.</li>
+   <li><b>Cycle 2 — Visualization:</b> Show the lexicon, grammar rules and processing pipeline.</li>
+   <li><b>Cycle 3 — Interaction:</b> Let learners run a sentence through a small rule engine and add a word.</li>
+   <li><b>Cycle 4 — Historical connection:</b> Connect early rule-based systems to statistical, neural and Transformer methods.</li>
+   <li><b>Cycle 5 — Learning evidence:</b> Add a knowledge check, counter-question and targeted next-step recommendations.</li>
+  </ol>
+  <p class="muted small">These are five design-and-refinement passes built into this version. They are not five rounds of live student testing; classroom feedback can guide a further revision.</p>
+ </div>
+</section>
+</main>
+<footer>Rule-Based NLP Interactive Lab • Designed as a self-contained classroom learning prototype</footer>
+<script>
+const lexicon={
+ det:new Set(["the","a","an"]), noun:new Set(["student","book","cat","dog","mat","apple","boy","girl","teacher","telescope","bank","river","product"]),
+ verb:new Set(["reads","read","eats","eat","likes","like","sees","see","sat","sits","is","are","was","were","runs","run"]),
+ prep:new Set(["on","in","under","with","near","at","to","from"])
+};
+const typeNames={det:"Determiner",noun:"Noun",verb:"Verb",prep:"Preposition",unknown:"Unknown"};
+function tokenize(s){return s.toLowerCase().match(/[a-z']+|[0-9]+|[^\s]/g)||[]}
+function classify(w){for(const t of ["det","noun","verb","prep"])if(lexicon[t].has(w))return t;return "unknown"}
+function tagSentence(){
+ const s=document.getElementById("sentence").value.trim();const words=tokenize(s);const tags=words.map(w=>({w,t:classify(w)}));
+ document.getElementById("tokens").innerHTML=tags.map(x=>`<span class="token ${x.t}">${x.w}<small style="display:block;font-weight:600">${typeNames[x.t]}</small></span>`).join("");
+ document.getElementById("tagOutput").textContent=tags.map(x=>`${x.w.padEnd(14)} → ${typeNames[x.t]}`).join("\n")+"\n\nRule used: look up each token in the hand-built lexicon.";
+}
+document.getElementById("runTag").addEventListener("click",tagSentence);
+document.getElementById("sentence").addEventListener("keydown",e=>{if(e.key==="Enter")tagSentence()});
+document.getElementById("exampleBtn").addEventListener("click",()=>{document.getElementById("sentence").value="The cat sat on the mat.";tagSentence()});
+document.getElementById("addWord").addEventListener("click",()=>{
+ const w=document.getElementById("newWord").value.trim().toLowerCase().replace(/[^a-z']/g,"");const t=document.getElementById("newType").value;
+ if(!w){document.getElementById("addFeedback").textContent="Please enter a word first.";return}
+ for(const set of Object.values(lexicon))set.delete(w);lexicon[t].add(w);
+ document.getElementById("addFeedback").textContent=`Added “${w}” as ${typeNames[t]}. Try it in the sentence box above.`;
+});
+document.getElementById("sentimentBtn").addEventListener("click",()=>{
+ const s=document.getElementById("review").value.toLowerCase();const pos=["good","great","excellent","useful","love","happy","amazing"];const neg=["bad","poor","terrible","hate","awful","disappointing"];
+ const p=pos.filter(w=>new RegExp("\\b"+w+"\\b").test(s));const n=neg.filter(w=>new RegExp("\\b"+w+"\\b").test(s));
+ const label=p.length>n.length?"Positive":n.length>p.length?"Negative":"Neutral / uncertain";
+ document.getElementById("sentimentOutput").textContent=`Matched positive words: ${p.join(", ")||"none"}\nMatched negative words: ${n.join(", ")||"none"}\nRule-based result: ${label}\n\nThis is keyword matching, not a deep understanding of the review.`;
+});
+const eraInfo={
+ rules:"Rule-based NLP: people encode vocabulary, grammar and patterns explicitly. It is easy to inspect, but coverage is difficult as language varies.",
+ stats:"Statistical NLP: systems estimate probabilities from text corpora. N-grams model likely word sequences; HMMs support sequence labelling tasks such as part-of-speech tagging.",
+ neural:"Neural NLP: networks learn distributed representations and sequence patterns from examples. Word embeddings, RNNs, LSTMs and sequence-to-sequence models are key milestones.",
+ transformer:"Transformers: self-attention lets each token use information from other positions. This supports efficient parallel training and rich contextual representations.",
+ llm:"Large language models: large Transformer-based models are pretrained on broad data and adapted for tasks such as question answering, summarization and generation. They can still produce incorrect outputs."
+};
+document.getElementById("eraSelect").addEventListener("change",e=>{document.getElementById("eraDetail").textContent=eraInfo[e.target.value]});
+document.getElementById("eraSelect").dispatchEvent(new Event("change"));
+const questions=[
+ {q:"In rule-based NLP, where does information about known words and their grammatical categories usually come from?",a:["A hand-built lexicon","A random number generator","A camera image","A neural network trained automatically"],c:0,why:"The lexicon is a dictionary-like resource that stores words and linguistic properties."},
+ {q:"What does the grammar rule NP → Det + Noun mean?",a:["A noun phrase can contain a determiner followed by a noun","Every sentence must end in a noun","A verb must come before a determiner","A noun is always a preposition"],c:0,why:"The rule describes one possible structure for a noun phrase."},
+ {q:"Why can a small rule-based system fail on an unfamiliar word?",a:["The word may not be in its lexicon or covered by a rule","It automatically translates every unknown word","It always knows the word from context","Grammar rules stop working for all known words"],c:0,why:"A hand-built lexicon has limited coverage; an unknown token may remain unclassified."},
+ {q:"What was a major change introduced by statistical NLP?",a:["Using probabilities learned from text data","Removing all need for text examples","Replacing words with photographs","Using only manually written grammar rules"],c:0,why:"Statistical methods estimate patterns from observed language data."},
+ {q:"Which statement about the evolution of NLP is most accurate?",a:["Modern methods made every rule-based method useless","Rule-based, statistical and neural methods can still be combined","Transformers were invented before machine translation","All NLP systems understand language exactly like humans"],c:1,why:"Different methods remain useful; hybrid systems combine explicit rules with learned models."}
+];
+const quizArea=document.getElementById("quizArea");const chosen={};
+questions.forEach((q,i)=>{const d=document.createElement("div");d.className="quizq";d.innerHTML=`<b>${i+1}. ${q.q}</b>`+q.a.map((a,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join("")+`<div class="feedback" id="fb${i}"></div>`;quizArea.appendChild(d)});
+function updateProgress(){let n=0;questions.forEach((q,i)=>{if(document.querySelector(`input[name=q${i}]:checked`))n++});document.getElementById("quizProgress").textContent=`${n} of ${questions.length} answered`;document.getElementById("quizMeter").style.width=(n/questions.length*100)+"%"}
+quizArea.addEventListener("change",updateProgress);
+document.getElementById("checkQuiz").addEventListener("click",()=>{
+ let score=0,answered=0;questions.forEach((q,i)=>{const el=document.querySelector(`input[name=q${i}]:checked`);const fb=document.getElementById("fb"+i);if(!el){fb.textContent="Please answer this question.";fb.style.color="var(--gold)";return}answered++;if(Number(el.value)===q.c){score++;fb.textContent="✓ Correct. "+q.why;fb.style.color="var(--green)"}else{fb.textContent="Not quite. "+q.why;fb.style.color="var(--red)"}});
+ const r=document.getElementById("quizResult");r.style.display="block";r.textContent=`You scored ${score}/${questions.length}. ${score===5?"Excellent — explain the pipeline to someone else.":score>=3?"Good progress — revisit the feedback for the missed questions.":"Review the core idea and run the sentence experiment again."}`;
+});
+document.getElementById("resetQuiz").addEventListener("click",()=>{quizArea.querySelectorAll("input").forEach(x=>x.checked=false);questions.forEach((q,i)=>document.getElementById("fb"+i).textContent="");document.getElementById("quizResult").style.display="none";updateProgress()});
+document.getElementById("reflectBtn").addEventListener("click",()=>{
+ const v=document.querySelector('input[name="understand"]:checked');const r=document.getElementById("reflectResult");r.style.display="block";
+ if(!v){r.textContent="Choose the statement that best describes your understanding first.";return}
+ const advice={clear:"Extension: ask students to write three grammar rules and test them on new sentences. Then discuss where the rules break.",some:"Practice next: use the sentence lab with five new sentences. Ask students to justify each tag using the lexicon.",history:"History next: make students compare what humans provide in rule-based systems versus what models learn from data in statistical and neural NLP.",confused:"Re-teach with one word at a time: first look up each word in the lexicon, then apply one grammar rule, then inspect the output."};
+ r.textContent=advice[v.value];
+});
+document.getElementById("saveNote").addEventListener("click",()=>{
+ const v=document.querySelector('input[name="understand"]:checked');const note=document.getElementById("studentNote").value.trim();
+ document.getElementById("noteResult").textContent="Feedback summary: "+(v?({clear:"Understands the concept",some:"Needs more rule-application practice",history:"Needs the historical evolution explained",confused:"Needs the core process retaught"}[v.value]):"Understanding level not selected")+". Student suggestion: "+(note||"No written suggestion.") ;
+});
+tagSentence();
+
+// Practice bank: original questions informed by public NLP teaching references.
+const bank = [
+ {q:"Which resource stores words together with information such as part of speech?",o:["Lexicon","Parse tree","Corpus frequency table","Attention matrix"],a:0,e:"A lexicon stores lexical entries and properties such as grammatical category."},
+ {q:"In the CFG rule S → NP VP, what does S represent?",o:["A sentence-level start symbol","A singular noun","A semantic feature","A verb phrase"],a:0,e:"S is commonly used as the start symbol for a sentence grammar."},
+ {q:"Given NP → Det N, which sequence fits the rule?",o:["the dog","quickly runs","under the table","dog the"],a:0,e:"The determiner 'the' is followed by the noun 'dog'."},
+ {q:"What does a parser do with a grammar and an input sentence?",o:["Searches for structures licensed by the grammar","Automatically learns every new word","Translates audio into sound","Removes all ambiguity"],a:0,e:"A parser searches for one or more syntactic structures that the grammar permits for the input."},
+ {q:"What is syntactic ambiguity?",o:["A sentence permits more than one structural analysis","A word is absent from a dictionary","A sentence has no punctuation","A model assigns a probability of zero"],a:0,e:"Syntactic ambiguity occurs when a sentence can be assigned multiple parse structures."},
+ {q:"Why is 'I saw the man with a telescope' a useful teaching example?",o:["The prepositional phrase can attach in different ways","It contains no noun phrase","It has no verb","It is always ungrammatical"],a:0,e:"The phrase 'with a telescope' may modify the seeing event or the man, illustrating attachment ambiguity."},
+ {q:"Which statement best describes a hand-written rule?",o:["A developer explicitly specifies a language pattern","The model estimates it only from millions of examples","It is a random output","It is a word embedding"],a:0,e:"Rule-based systems encode linguistic knowledge explicitly in rules written by people."},
+ {q:"What was demonstrated by the Georgetown–IBM system in January 1954?",o:["A limited Russian-to-English machine translation system","A modern Transformer chatbot","A speech-to-text smartphone app","A large-scale neural language model"],a:0,e:"The public demonstration used a small vocabulary and a small set of grammar rules for Russian-to-English translation."},
+ {q:"Which early system is associated with pattern-based conversational responses?",o:["ELIZA","Word2Vec","BERT","Transformer"],a:0,e:"ELIZA, developed by Joseph Weizenbaum, used pattern matching to produce conversation-like responses."},
+ {q:"Which is a fair limitation of a small rule-based NLP system?",o:["It may fail on unseen words and uncovered language patterns","It cannot use dictionaries","It always requires a GPU","It learns every exception automatically"],a:0,e:"A rule system only covers the vocabulary and patterns represented in its lexicon and rules."}
+];
+const bankRoot=document.getElementById("bankQuestions");
+bank.forEach((q,i)=>{
+ const box=document.createElement("div");box.className="quizq";
+ box.innerHTML=`<b>${i+1}. ${q.q}</b>`+q.o.map((x,j)=>`<label class="option"><input type="radio" name="bank${i}" value="${j}"> ${x}</label>`).join("")+
+ `<button class="secondary" data-reveal="${i}" style="margin-top:5px">Show explanation</button><div class="feedback" id="bankFb${i}" style="display:none"></div>`;
+ bankRoot.appendChild(box);
+});
+bankRoot.addEventListener("click",e=>{
+ const b=e.target.closest("[data-reveal]");if(!b)return;
+ const i=Number(b.dataset.reveal),el=document.getElementById("bankFb"+i);
+ el.style.display="block";el.textContent=bank[i].e;
+});
+document.getElementById("scoreBank").addEventListener("click",()=>{
+ let score=0,done=0;
+ bank.forEach((q,i)=>{const a=document.querySelector(`input[name="bank${i}"]:checked`);if(a){done++;if(Number(a.value)===q.a)score++;}});
+ const out=document.getElementById("bankScore");out.style.display="block";
+ out.textContent=`Score: ${score}/10 • Attempted: ${done}/10. ${done<10?"Try every question for a complete score.":score>=8?"Strong understanding. Move on to explaining parse ambiguity.":score>=5?"Good start. Review the explanations and retry.":"Revisit the concept and grammar-rule experiments, then try again."}`;
+});
+document.getElementById("resetBank").addEventListener("click",()=>{
+ bankRoot.querySelectorAll("input").forEach(x=>x.checked=false);
+ bank.forEach((q,i)=>{const f=document.getElementById("bankFb"+i);f.style.display="none";f.textContent=""});
+ document.getElementById("bankScore").style.display="none";
+});
+const flashcards=[
+ ["What is Rule-Based NLP?","Processing language with explicitly written linguistic rules."],
+ ["What is a lexicon?","A word list containing lexical information, such as part of speech."],
+ ["What is a grammar production?","A rule describing how a syntactic category can be expanded."],
+ ["What does NP mean?","Noun Phrase; for example, 'the student'."],
+ ["What does VP mean?","Verb Phrase; for example, 'reads a book'."],
+ ["What is a parse tree?","A tree showing the grammatical structure of a sentence."],
+ ["What does a parser do?","Finds syntactic structures licensed by a grammar."],
+ ["What is syntactic ambiguity?","When a sentence permits more than one structural analysis."],
+ ["Name one early machine-translation milestone.","The Georgetown–IBM Russian-to-English demonstration in January 1954."],
+ ["What was ELIZA?","A 1966 pattern-matching program that simulated conversation."],
+ ["Why can rule-based systems be brittle?","They may not cover unseen words, exceptions or new constructions."],
+ ["How does statistical NLP differ?","It estimates language patterns from data instead of relying only on hand-written rules."]
+];
+let cardIndex=0,cardFlipped=false;const knownCards=new Set();
+function renderCard(){
+ const c=flashcards[cardIndex];document.getElementById("cardSide").textContent=cardFlipped?"ANSWER":"QUESTION";
+ document.getElementById("cardText").textContent=cardFlipped?c[1]:c[0];
+ document.getElementById("cardCount").textContent=`Card ${cardIndex+1} of ${flashcards.length}`;
+ document.getElementById("flipCard").textContent=cardFlipped?"Show question":"Reveal answer";
+ document.getElementById("cardProgress").textContent=`${knownCards.size} known`;
+}
+function flip(){cardFlipped=!cardFlipped;renderCard()}
+document.getElementById("flashcard").addEventListener("click",flip);
+document.getElementById("flashcard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}});
+document.getElementById("flipCard").addEventListener("click",flip);
+document.getElementById("prevCard").addEventListener("click",()=>{cardIndex=(cardIndex+flashcards.length-1)%flashcards.length;cardFlipped=false;renderCard()});
+document.getElementById("nextCard").addEventListener("click",()=>{cardIndex=(cardIndex+1)%flashcards.length;cardFlipped=false;renderCard()});
+document.getElementById("knownCard").addEventListener("click",()=>{knownCards.add(cardIndex);renderCard()});
+document.getElementById("reviewCard").addEventListener("click",()=>{knownCards.delete(cardIndex);cardFlipped=false;renderCard()});
+renderCard();
+const shortItems=[
+ ["Explain the difference between a lexicon and a grammar rule.","A lexicon stores information about individual words; a grammar rule describes how categories can combine into larger structures."],
+ ["Apply NP → Det N and VP → V NP to 'The child reads a book.'","NP = 'The child' (Det + N). VP = 'reads a book' (V + NP). The full pattern is S → NP VP."],
+ ["Why might a rule-based tagger misclassify the word 'book' in 'I book a ticket'?","A fixed lexicon may label 'book' only as a noun, while in this sentence it functions as a verb. Context-sensitive rules or richer lexical entries are needed."],
+ ["Explain the ambiguity in 'I saw the man with a telescope.'","'With a telescope' may describe the instrument used for seeing, or it may describe the man who has the telescope. The sentence permits different attachments."],
+ ["Why did researchers move beyond purely hand-written rules?","Writing and maintaining rules for every word, exception, context and language variation is difficult. Statistical and neural approaches learn patterns from data and can generalize differently."]
+];
+const shortRoot=document.getElementById("shortQuestions");
+shortItems.forEach((x,i)=>{
+ const d=document.createElement("div");d.className="quizq";
+ d.innerHTML=`<b>${i+1}. ${x[0]}</b><textarea aria-label="Your answer for question ${i+1}" placeholder="Write your answer before revealing the model answer…"></textarea><button class="secondary" style="margin-top:8px" data-short="${i}">Reveal model answer</button><div class="callout success" id="shortAns${i}" style="display:none"></div>`;
+ shortRoot.appendChild(d);
+});
+shortRoot.addEventListener("click",e=>{
+ const b=e.target.closest("[data-short]");if(!b)return;
+ const i=Number(b.dataset.short),el=document.getElementById("shortAns"+i);
+ el.style.display="block";el.textContent=shortItems[i][1];
+});
+function showPracticeTab(which){
+ const ids=["mcq","cards","short"];
+ ids.forEach(id=>{document.getElementById(id+"Panel").style.display=id===which?"block":"none";document.getElementById("tab"+id[0].toUpperCase()+id.slice(1)).className=id===which?"fit":"secondary fit"});
+}
+document.getElementById("tabMcq").addEventListener("click",()=>showPracticeTab("mcq"));
+document.getElementById("tabCards").addEventListener("click",()=>showPracticeTab("cards"));
+document.getElementById("tabShort").addEventListener("click",()=>showPracticeTab("short"));
+
+</script>
+</body>
+</html>
